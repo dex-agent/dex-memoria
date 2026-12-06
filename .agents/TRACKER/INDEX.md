@@ -15,4 +15,7 @@ Issues locais do projeto dex-memoria (destino offline da plaquinha global `ISSUE
 | [ISSUE-LOCAL-0007](issues/0007-github29-digest-playbook-crlf.md) | GitHub #29: digest do PLAYBOOK assinava working copy CRLF em vez da forma canônica LF — FECHADO 261121 PR #30 `6627c66` / release v0.1.20 (--check verde em CRLF e LF) | integrado | P2 | — |
 | [ISSUE-LOCAL-0008](issues/0008-github10-reconciliacao-recovery.md) | GitHub #10: reconciliação dos 8 findings da adversarial do PR #8 (F1/F2/F3/F5/F8 pagos 0.1.11-0.1.15; F4 doc tríade + F6 teste dual E2E + F7 guidance recover 2º nível) — FECHADO 261122 PR #31 / release v0.1.21 | integrado | P2 | — |
 
+- [ISSUE-LOCAL-0009](issues/0009-writer-v2-rollback-de-remember-sem.md) — Writer v2: rollback de remember sem rastro no journal de transações · aberto · P2
+- [ISSUE-LOCAL-0010](issues/0010-dex-memoria-v2-verbo-de-supersede.md) — dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar · aberto · P2
+
 Registros: criado em 2026-11-09 no bootstrap do TRACKER (1º item — piloto da plaquinha `ISSUES-POR-REPO-DONO`; skill dona do formato: `dex-gerar-issues-git` modo offline).
