@@ -1,7 +1,7 @@
 ---
 id: ISSUE-LOCAL-0011
 titulo: "O --schema do v2 remember não é achável nem cobre o ciclo de uso (mapa de entrada, recibo, erros, encoding, L1, validação)"
-status: aberto
+status: integrado
 prioridade: P2
 tipo: melhoria
 tags: ["#tracker/issue", "#tracker/schemas", "#tracker/memoria-v2"]
@@ -9,7 +9,7 @@ aberto_por: sessao:zcode:sess_5f871f31
 origem: sessao
 receipt: .agents/receipts/issues/20261207-1416-o-schema-do-v2-remember-nao
 criado_em: 2026-12-07
-atualizado_em: 2026-12-07
+atualizado_em: 2026-12-08
 ---
 
 # O --schema do v2 remember não é achável nem cobre o ciclo de uso (mapa de entrada, recibo, erros, encoding, L1, validação)
@@ -139,3 +139,17 @@ schema, salvas pelo registry em
   origem; a afirmação vem de memória de 2026-12-06.
 - Não foi investigado se o `check-schemas` lê o `registro:` de alguma forma
   derivada do recibo (hoje a sessão copia slug e hash à mão).
+
+
+## Desfecho — 2026-12-08 (corte 0.1.22, PR #32 `3d382f3`, CI 2/2)
+
+**integrado** — `ciclo_de_uso` no `--schema` (fonte única `bin/cli-doc.js`)
+responde as 8 perguntas do §5 do laudo; redirecionador do registry expõe o
+executável exato e a tríade. Teste `test/v2-remember-schema-ciclo.test.mjs`:
+RED 7/8 → GREEN 8/8 (evidências `.agents/EVIDENCIAS/2026-12-08-issue0011/`).
+Critério "sessão fria acerta na 1ª chamada lendo só o --schema" coberto pelo
+teste que exercita schema→remember COMMITTED em repo temporário. Bônus: gate
+de hardcode do validate-public respeita a exceção TRACKER (divida do próprio
+HEAD, família ISSUE-LOCAL-0002). **Não pago aqui:** pergunta 6 do laudo sobre
+mojibake de pipe PowerShell reproduzida nesta janela (fica a memória de
+2026-12-06); verificação com sessão fria REAL (fora desta janela).
