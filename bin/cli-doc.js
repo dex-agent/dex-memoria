@@ -159,7 +159,62 @@ const COMMAND_DOC = {
         slug: { type: "string", optional: true, note: "helper gera valor deterministico" },
         operation_id: { type: "string", optional: true, note: "helper gera valor deterministico" }
       },
-      receipt: "dex.memory.remember.receipt.v2"
+      receipt: "dex.memory.remember.receipt.v2",
+      ciclo_de_uso: {
+        executavel: {
+          caminho_relativo_ao_repo: "bin/dex-memoria.js",
+          interpretador: "node >= 18",
+          chamada: "node <repo>/bin/dex-memoria.js v2 remember",
+          no_path: false,
+          quando_nao_esta_no_path: "chame pelo node com o caminho do repo (nao existe binario global dex-memoria)"
+        },
+        saida_de_sucesso: {
+          status: "COMMITTED",
+          route_receipts: {
+            project: "receipt da rota project (scope project/dual)",
+            global: "receipt da rota global (scope global/dual)",
+            theme: "receipt da rota theme (scope theme)"
+          },
+          validations: "ok por escopo gravado",
+          exit: 0
+        },
+        mapa_de_erros: {
+          payload_invalido: {
+            exit: 2,
+            sinal: "INVALID_SCHEMA / campo ausente ou tipo errado (a mensagem cita o campo)",
+            cura: "corrija o payload conforme fields acima; encoding UTF-8"
+          },
+          tema_inexistente: {
+            exit: 5,
+            sinal: "route receipt FAILED com tema ausente no memory home",
+            cura: "crie a superficie do tema antes (lembranca.md do tema) ou use scope project/global"
+          },
+          regravacao_mesmo_slug: {
+            exit: 5,
+            sinal: "FAILED com ROUTE_CONFLICT / IDEMPOTENCY_CONFLICT ao regravar o mesmo slug",
+            cura: "memoria viva NAO se regrava: reemita com operation_id novo apenas para retry da MESMA operacao; correcao de memoria viva aguarda rota de supersede (ISSUE-LOCAL-0010)"
+          }
+        },
+        ambiente: {
+          encoding_stdin: "UTF-8",
+          forma_segura: "envie o payload por arquivo UTF-8 (cat payload.json | node bin/dex-memoria.js v2 remember); pipe do PowerShell converte para CP1252 e corrompe acento"
+        },
+        efeito_no_disco: {
+          project: "<workspace>/.agents/lembranca.md (L1) + <workspace>/.agents/memorias/<slug>.md (L2/L3)",
+          global: "<DEX_MEMORIA_HOME>/global/LEMBRANCA.md (L1) + <DEX_MEMORIA_HOME>/global/memorias/<slug>.md (L2/L3)",
+          theme: "<DEX_MEMORIA_HOME>/temas/<tema>/LEMBRANCA.md (L1) + temas/<tema>/memorias/<slug>.md (L2/L3)",
+          forma_da_linha_L1: "- <titulo> -> [md](memorias/<arquivo>.md) [[memorias/<arquivo>|<titulo>]] #tag/um #tag/dois ^${slug} (block-id = NOME DO ARQUIVO L2 sem .md; regra DEX-MEMORIA-L1-BLOCKID-E-TAGS)"
+        },
+        validacao_pos_gravacao: {
+          comando: "node bin/dex-memoria.js v2 validate (unidade) | python -B consciencia-memorias/scripts/validate-memory-batch.py --root <root> (lote)",
+          skill: "consciencia-memorias",
+          prova: "L1<->L2/L3 bidirecional validada; batch N/N validos"
+        },
+        contratos_vizinhos: {
+          check_schemas_registro: "porta do projeto declara registro: tema schema-padrao; slug <slug>, COMMITTED em <data> (recibo <hash>) — forma cobrada pelo check-schemas",
+          journal: "transacoes em <escopo>/.dex-memoria/transactions/<transaction_id>/ (receipt + journal)"
+        }
+      }
     },
     examples: [
       'cat payload.json | dex-memoria v2 remember',
