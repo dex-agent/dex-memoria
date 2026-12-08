@@ -5,10 +5,10 @@
 > em `.agents/GATILHOS-VIVOS.md` — fonte mudou condição de capacidade ⇒ regenere.
 
 - **Objeto**: pacote `dex-memoria` (contrato documental + CLI de memória operacional Dex).
-- **Fotografia**: `0.1.21` @ commit `corte 0.1.21 @ 2b3013e` — 2026-11-22.
+- **Fotografia**: `0.1.22` @ commit `corte 0.1.22` — 2026-12-08.
 - **Ambiente observado**: Windows (win32 x64), Node 24 (contrato exige ≥18), Git Bash.
 - **Fontes vivas**: `SKILL.md` (blob `09b0c013…`), `SPEC.md` (blob `73fd3939…`),
-  `bin/dex-memoria.js` (blob `a50987a…`), `bin/memory-v2-capabilities.js`
+  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `5fd16af9…`), `bin/memory-v2-capabilities.js`
   (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `5aaaec3…`),
   `bin/memory-v2-route-executor.js` (blob `9dc71bf2…`, chokepoint do guard de
   boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `147b5473…`) — git
@@ -20,6 +20,7 @@
 
 | Capacidade | Consumidor | Gatilho | Comportamento observável | Oracle independente | Evidência no corte |
 | --- | --- | --- | --- | --- | --- |
+| Revisão quente × fria | sessão consumidora | após gravação ou atualização e sob demanda | mede descoberta, vínculo e fidelidade da decisão; propõe redação ou reparo e solicita GO para corrigir | fonte quente e caso positivo/negativo separados da busca fria | procedimento da skill; o veredito semântico cabe à sessão |
 | Diagnóstico de instalação (`doctor`) | dono/sessão | `dex-memoria doctor` | reporta memória home, skill canônica, versão | saída do comando + exit code | executado na esteira local (0 fail) |
 | Instalação do redirector (`install`) | nova máquina/frota | `dex-memoria install` | atualiza SOMENTE o redirector global `.agents/skills/dex-memoria/SKILL.md`; rejeita `--target` | diff do redirector vs `registry/agents-skills` | contrato 0.1.7+; uso na frota |
 | Escrita canônica (`v2 remember`) | sessão com achado memorável | payload fechado (scope/title/trigger/body/tags) | grava L1+L2/L3 com slug determinístico; receipt por rota; `FAILED` ecoa `failure.detail.validation_errors` | `v2 validate`/`validate-root` da unidade + `consciencia-memorias` | gravado 17× neste projeto (batch 16/16) |

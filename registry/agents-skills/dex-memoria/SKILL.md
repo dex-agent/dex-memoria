@@ -23,6 +23,23 @@ Para gravação normal, use `dex-memoria v2 remember`; não carregue SPEC, usage
 runtime-boundary ou código de desenvolvimento. Consulte a seção de manutenção
 da fonte canônica somente quando houver falha, recovery ou mudança de contrato.
 
+## Executável E Tríade Documental
+
+O executável é **Node** (não Python) e não está no PATH. Chame sempre pelo
+node com o caminho do repo (ajuste `<repo>` para a sua instalação):
+
+```text
+node C:\CodexProjetos\dex-memoria\bin\dex-memoria.js v2 remember
+```
+
+Antes do payload, pague a tríade documental do executável:
+
+- `node <repo>/bin/dex-memoria.js v2 remember --schema` — contrato completo do
+  pedido + `ciclo_de_uso` (executável, saída de sucesso, mapa de erros com
+  cura, encoding do stdin, o que é gravado no disco, validação pós-gravação);
+- `node <repo>/bin/dex-memoria.js --usage` — repertório de uso;
+- `node <repo>/bin/dex-memoria.js --help` — lista de verbos.
+
 ## Falha Bloqueante
 
 Se a fonte canônica estiver ausente ou ilegível, declare bloqueio explicito:

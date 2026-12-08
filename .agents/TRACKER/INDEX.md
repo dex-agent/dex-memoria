@@ -17,5 +17,6 @@ Issues locais do projeto dex-memoria (destino offline da plaquinha global `ISSUE
 
 - [ISSUE-LOCAL-0009](issues/0009-writer-v2-rollback-de-remember-sem.md) — Writer v2: rollback de remember sem rastro no journal de transações · aberto · P2
 - [ISSUE-LOCAL-0010](issues/0010-dex-memoria-v2-verbo-de-supersede.md) — dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar · aberto · P2
+- [ISSUE-LOCAL-0011](issues/0011-o-schema-do-v2-remember-nao.md) — O --schema do v2 remember não é achável nem cobre o ciclo de uso (mapa de entrada, recibo, erros, encoding, L1, validação) · aberto · P2
 
 Registros: criado em 2026-11-09 no bootstrap do TRACKER (1º item — piloto da plaquinha `ISSUES-POR-REPO-DONO`; skill dona do formato: `dex-gerar-issues-git` modo offline).

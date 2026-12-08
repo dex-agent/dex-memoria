@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.22 - 2026-12-08
+
+Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
+leitor/restore).
+
+Cura da **ISSUE-LOCAL-0011** (achabilidade e cobertura do `v2 remember
+--schema`): uma sessão fria precisou de 6 chamadas e 5 leituras de prosa até
+o payload certo. O `--schema` agora responde, sozinho, as 8 perguntas do
+ciclo de uso do laudo:
+
+- **`ciclo_de_uso` no `--schema`** (fonte única: `bin/cli-doc.js`): onde está
+  o executável (Node, sem binário no PATH, comando exato), saída de sucesso
+  por escopo (`COMMITTED`, `route_receipts`, `validations`), mapa de erros
+  com sinal e cura (payload inválido, tema inexistente, regravação do mesmo
+  slug — apontando a futura rota de supersede da ISSUE-LOCAL-0010), encoding
+  do stdin (UTF-8; pipe do PowerShell vira CP1252), efeito no disco com a
+  forma literal da linha L1 (block-id = nome do arquivo, regra
+  `DEX-MEMORIA-L1-BLOCKID-E-TAGS`), validação pós-gravação
+  (`v2 validate` / `validate-memory-batch.py`) e o contrato vizinho do
+  `check-schemas`.
+- **Redirecionador do registry** (`registry/agents-skills/dex-memoria/
+  SKILL.md`) expõe o executável exato e a tríade `--schema`/`--usage`/
+  `--help` — a porta de entrada agora nomeia a rota.
+
+O `--help` do `v2 remember` já nomeava `--schema` (verificado na abertura do
+bloco). Teste novo: `test/v2-remember-schema-ciclo.test.mjs` (8 casos, um
+por pergunta do laudo) — RED 7/8 antes da cura, GREEN 8/8 depois.
+
+Suíte: 387/386/0 (contagem medida no fechamento do corte).
+
 ## 0.1.21 - 2026-11-22
 
 Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
