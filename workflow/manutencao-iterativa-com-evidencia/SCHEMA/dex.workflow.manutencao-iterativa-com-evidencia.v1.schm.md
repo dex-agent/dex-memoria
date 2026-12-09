@@ -1,14 +1,16 @@
 ---
 schema: dex.workflow.manutencao-iterativa-com-evidencia.v1
 versao: 1.1
-status: rascunho
+status: ativo
 dono: template global manutencao-iterativa-com-evidencia
 fonte-viva: ~/.agents/workflow/manutencao-iterativa-com-evidencia/SCHEMA/dex.workflow.manutencao-iterativa-com-evidencia.v1.schm.md
-registro: tema schema-padrao (dex-memoria)
+registro: tema schema-padrao (dex-memoria) — slug schema-dex-workflow-manutencao-iterativa-com-eviden-ec62ef47c96b, COMMITTED em 2026-11-03
 nascimento: 2026-10-31
 ---
 
 # Schema dex.workflow.manutencao-iterativa-com-evidencia.v1
+
+Versão 1.1 (2026-11-07, corte 0.1.12 / PR #13 — ISSUE-LOCAL da issue #12): formaliza o contrato inline anterior como schema identificável v1.1, sem alteração de comportamento; supersede a anterior (válida até então; supersedição registrada no tema schema-padrao).
 
 ## Contrato
 
