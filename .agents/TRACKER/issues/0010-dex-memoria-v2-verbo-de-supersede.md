@@ -125,3 +125,12 @@ Alvo inexistente/já SUPERSEDA rejeitado antes de escrever (codigos na
 (herda 0.1.23). Teste `test/v2-supersede.test.mjs` RED 6/8 → GREEN 8/8.
 Trilho desenhado pelo `agent-desenhista-planeja-spt` (ficha
 `despacho-0010-supersede`), executado pela sessão. Suíte 398/397/0.
+
+**Prova de integração:** PR #34 (squash `44c8e77` na main, CI 2/2 —
+validate public pass + test suite win32 pass 56s) · tag `v0.1.24` ·
+release https://github.com/dex-agent/dex-memoria/releases/tag/v0.1.24.
+Correções pós-CI no mesmo PR: C-04 reescrito repo-contido (bijeção de tags
+L1↔L2 local — o runner de CI não tem `validate-memory-batch.py` no
+USERPROFILE; classe escaneada, único spawn externo do pacote) e schema
+público com os campos novos commitado (estava pendente no working tree do
+`e4770d1`). Suíte final: 398 testes / 397 pass / 0 fail / 1 skipped.
