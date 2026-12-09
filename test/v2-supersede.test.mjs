@@ -111,7 +111,11 @@ test("C-02/C-03: supersede deixa UMA unidade viva + antiga SUPERSEDA com data, m
   );
 });
 
-test("C-04: validate-memory-batch aceita a nova E a superseda/ponte (2/2)", async (t) => {
+test("C-04: formato V2 da ponte aceito — bijeção de tags L1↔L2 da nova E da superseda (2/2)", async (t) => {
+  // réplica determinística da regra de extração do validador V2: o conjunto de
+  // tags é lido das linhas do L1 que TERMINAM com ^slug e comparado com as
+  // hashtags do corpo do L2 correspondente. Repo-contido: não depende de
+  // validate-memory-batch.py fora do clone (CI roda runner limpo).
   const roots = await fixture(t);
   const result = await rememberMemory({
     ...NOVA,
@@ -123,14 +127,44 @@ test("C-04: validate-memory-batch aceita a nova E a superseda/ponte (2/2)", asyn
     execute_route: (route, candidate) => executeMemoryRoute(route, candidate, { producer_provenance: TEST_PROVENANCE })
   });
   assert.equal(result.status, "COMMITTED");
-  const { spawnSync } = await import("node:child_process");
-  const batch = spawnSync("python", [
-    "-X", "utf8", "-B",
-    join(process.env.USERPROFILE, ".agents", "skills", "consciencia-memorias", "scripts", "validate-memory-batch.py"),
-    "--root", join(roots.memoryHome, "global")
-  ], { encoding: "utf8", timeout: 120000 });
-  const saida = batch.stdout + batch.stderr;
-  assert.match(saida, /BATCH: 2\/2 validos/, `validador externo deve aceitar as duas unidades; saída: ${saida.slice(0, 400)}`);
+
+  const lembranca = await readFile(join(roots.memoryHome, "global", "LEMBRANCA.md"), "utf8");
+  const linhasPorSlug = new Map();
+  for (const linha of lembranca.split("\n")) {
+    const match = linha.match(/\^([a-z0-9-]+)\s*$/);
+    if (match) linhasPorSlug.set(match[1], linha);
+  }
+
+  const tagsDaLinha = (linha) => [...new Set((linha.match(/#[a-zA-Z0-9][\w/-]*/g) || []).map((s) => s.toLowerCase()))].sort();
+  const tagsDoCorpo = (corpo) => {
+    // ignora hashtags de exemplo citadas dentro de backticks (espaço após o # não gera tag)
+    const limpo = corpo.replace(/`[^`]*`/g, " ");
+    return [...new Set((limpo.match(/#[a-zA-Z0-9][\w/-]*/g) || []).map((s) => s.toLowerCase()))].sort();
+  };
+
+  const conferirPar = async (slug, arquivo, extraTags = []) => {
+    const linhaL1 = linhasPorSlug.get(slug);
+    assert.ok(linhaL1, `L1 deve ter linha terminando com ^${slug}`);
+    const corpo = await readFile(join(roots.memoryHome, "global", "memorias", arquivo), "utf8");
+    assert.deepEqual(
+      tagsDaLinha(linhaL1), [...new Set([...tagsDoCorpo(corpo), ...extraTags.map((s) => s.toLowerCase())])].sort(),
+      `conjunto de tags da linha L1 ^${slug} deve ser igual ao do corpo L2 (regra DIVERGENT_TAG_SET)`
+    );
+  };
+
+  const files = await memoriasDir(roots.memoryHome);
+  const arquivoNova = files.find((f) => f.includes(NOVA.slug));
+  const arquivoAntiga = files.find((f) => f.includes(ANTIGA.slug));
+  assert.ok(arquivoNova && arquivoAntiga, "ambas as unidades devem existir em memorias/");
+
+  await conferirPar(NOVA.slug, arquivoNova);
+  // a antiga ganha #superseded na linha L1 e no corpo pelo stub — mesmo conjunto dos dois lados
+  await conferirPar(ANTIGA.slug, arquivoAntiga);
+  const linhaAntiga = linhasPorSlug.get(ANTIGA.slug);
+  assert.match(linhaAntiga, /SUPERSEDA/, "linha L1 da antiga deve marcar SUPERSEDA");
+  assert.match(linhaAntiga, /#superseded/, "linha L1 da antiga deve carregar a tag #superseded");
+  const corpoAntiga = await readFile(join(roots.memoryHome, "global", "memorias", arquivoAntiga), "utf8");
+  assert.match(corpoAntiga, /#superseded/, "corpo da antiga deve carregar #superseded");
 });
 
 test("C-05: retry do mesmo operation_id devolve o COMMITTED original sem duplicar", async (t) => {
