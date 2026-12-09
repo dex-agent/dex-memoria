@@ -34,6 +34,8 @@ async function varrerReceiptsDeFalha(memoryHome, workspace, operationPrefix) {
   const achados = [];
   for (const base of [
     join(memoryHome, ".dex-memoria", "transactions"),
+    join(memoryHome, "global", ".dex-memoria", "transactions"),
+    join(memoryHome, "temas"),
     join(workspace, ".agents", ".dex-memoria", "transactions")
   ]) {
     let pastas;

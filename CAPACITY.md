@@ -10,7 +10,7 @@
 - **Fontes vivas**: `SKILL.md` (blob `09b0c013…`), `SPEC.md` (blob `73fd3939…`),
   `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `9901928e…`), `bin/memory-v2-capabilities.js`
   (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `5aaaec3…`),
-  `bin/memory-v2-route-executor.js` (blob `121bc303…`, chokepoint do guard de
+  `bin/memory-v2-route-executor.js` (blob `44b60ab3…`, chokepoint do guard de
   boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `147b5473…`) — git
   hash-object pos-edicao (issue #16).
 - **Limites**: Linux/macOS e UI Obsidian não observados neste corte; capacidades

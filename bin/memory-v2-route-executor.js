@@ -171,6 +171,10 @@ async function recoverMemoryRoute(route, options = {}) {
     await restore(fileSystem, paths.l1, journal.before.l1, route.resolved_root, route.transaction_id, "l1-recover");
     await removePublishTemporaries(fileSystem, paths, route.transaction_id, route.resolved_root);
     journal.state = "ROLLED_BACK";
+    journal.failure_code = journal.failure_code || "RECOVERED_FROM_MID_STATE";
+    if (!journal.receipt) {
+      await writeJsonAtomic(fileSystem, paths.receipt, failureReceipt(route, paths, journal.failure_code, "recovered from mid-state transaction"), route.transaction_id, route.resolved_root);
+    }
     await writeJsonAtomic(fileSystem, journalPath, journal, route.transaction_id, route.resolved_root);
     return recoveryReceipt(route, journalPath, "ROLLED_BACK");
   } catch (error) {
