@@ -613,7 +613,15 @@ test("failure after receipt publication leaves no committed orphan and converges
 
   const failed = await executeMemoryRoute(route, l2Candidate(), { file_system: failingFileSystem });
   assert.equal(failed.status, "FAILED");
-  await assert.rejects(() => readFile(receiptPath), { code: "ENOENT" });
+  // ISSUE-LOCAL-0009 (0.1.23): a falha deixa receipt de falha (FAILED) — o
+  // contrato real é "nenhum receipt COMMITTED órfão", nunca "nenhum receipt".
+  try {
+    const orphan = JSON.parse(await readFile(receiptPath, "utf8"));
+    assert.equal(orphan.status, "FAILED", "receipt remanescente deve ser FAILED, nunca COMMITTED");
+    assert.equal(orphan.operation_id, route.operation_id);
+  } catch (error) {
+    assert.equal(error.code, "ENOENT", `receipt inesperado: ${error.message}`);
+  }
   await assert.rejects(() => readFile(validationPath), { code: "ENOENT" });
   await assert.rejects(() => readFile(journalTemporary), { code: "ENOENT" });
   const recovered = await recoverMemoryRoute(route);

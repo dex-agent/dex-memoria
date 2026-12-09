@@ -5,12 +5,12 @@
 > em `.agents/GATILHOS-VIVOS.md` — fonte mudou condição de capacidade ⇒ regenere.
 
 - **Objeto**: pacote `dex-memoria` (contrato documental + CLI de memória operacional Dex).
-- **Fotografia**: `0.1.22` @ commit `corte 0.1.22` — 2026-12-08.
+- **Fotografia**: `0.1.23` @ commit `corte 0.1.23` — 2026-12-08.
 - **Ambiente observado**: Windows (win32 x64), Node 24 (contrato exige ≥18), Git Bash.
 - **Fontes vivas**: `SKILL.md` (blob `09b0c013…`), `SPEC.md` (blob `73fd3939…`),
-  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `5fd16af9…`), `bin/memory-v2-capabilities.js`
+  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `9901928e…`), `bin/memory-v2-capabilities.js`
   (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `5aaaec3…`),
-  `bin/memory-v2-route-executor.js` (blob `9dc71bf2…`, chokepoint do guard de
+  `bin/memory-v2-route-executor.js` (blob `121bc303…`, chokepoint do guard de
   boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `147b5473…`) — git
   hash-object pos-edicao (issue #16).
 - **Limites**: Linux/macOS e UI Obsidian não observados neste corte; capacidades

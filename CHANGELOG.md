@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.23 - 2026-12-08
+
+Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
+leitor/restore).
+
+Cura da **ISSUE-LOCAL-0009** (rollback sem rastro): a falha que chega ao
+cliente como `TRANSACTION_ROLLED_BACK` / `ROLLBACK_REQUIRED` agora deixa
+**receipt de falha** na pasta da transação — `receipt.json` com
+`status: "FAILED"`, `failure_code`, `failure_message` e o `operation_id`
+da mensagem de erro. A varredura do journal distingue "rolou back" de
+"nunca houve operação" (no estado anterior, 456/456 receipts eram
+COMMITTED mesmo após rollback real, medido no issue). O receipt nasce
+DEPOIS da limpeza de publicação (o `removePublishTemporaries` apaga o
+`paths.receipt` da tentativa) e no caminho `ROLLBACK_REQUIRED` também.
+O `--schema` do `v2 remember` documenta a rota (`rollback_sem_rastro` no
+`ciclo_de_uso.mapa_de_erros`).
+
+Teste novo: `test/v2-rollback-failure-receipt.test.mjs` (varredura com
+exatamente 1 receipt FAILED por operation_id nos dois cenários + controle
+positivo) — RED 2/3 → GREEN 3/3. Teste irmão atualizado para a semântica
+nova (receipt remanescente deve ser FAILED, nunca COMMITTED).
+
+Suíte: 390/389/0 (contagem medida no fechamento do corte).
+
 ## 0.1.22 - 2026-12-08
 
 Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
