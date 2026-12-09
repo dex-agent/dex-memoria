@@ -3,7 +3,7 @@
   "generated_by": "tools/playbook/generate-playbook.py",
   "authority": "derived_projection",
   "repo_name": "dex-memoria",
-  "sources_revision": "sha256:9e6828ef4131a7dea137e66464a8bd66d1a4ee5a5a9e56a9845e1fff9c6a5d34",
+  "sources_revision": "sha256:368229d31a800a1348cc58fa2d59587f1891961be2a04e194f215fd4cafb6828",
   "sent_revision": "sha256:2590d2251f124f7b4606e0b1bd870958804dfdef7743997c259e20b0d70c5228",
   "rules": [
     {
@@ -146,7 +146,7 @@
     },
     {
       "caminho": ".agents/PLAN-TASKS/ACTIVE.md",
-      "sha256": "184e845f2c5f1767347441985fd3797e93262ca4f9318cd3342158df3793a3ed",
+      "sha256": "fecee4c32813519a6f65d2dbd7c57fcda5b16016f1653261aff5d0114e7612bb",
       "enviado": false
     }
   ]

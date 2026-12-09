@@ -189,6 +189,11 @@ const COMMAND_DOC = {
             sinal: "route receipt FAILED com tema ausente no memory home",
             cura: "crie a superficie do tema antes (lembranca.md do tema) ou use scope project/global"
           },
+          rollback_sem_rastro: {
+            exit: 5,
+            sinal: "TRANSACTION_ROLLED_BACK / ROLLBACK_REQUIRED no cliente; a varredura de .dex-memoria/transactions acha receipt.json com status FAILED e o operation_id do erro (0.1.23)",
+            cura: "receipt de falha nasce no rollback (terminal e nao-terminal) com failure_code + causa; retry com operation_id novo"
+          },
           regravacao_mesmo_slug: {
             exit: 5,
             sinal: "FAILED com ROUTE_CONFLICT / IDEMPOTENCY_CONFLICT ao regravar o mesmo slug",

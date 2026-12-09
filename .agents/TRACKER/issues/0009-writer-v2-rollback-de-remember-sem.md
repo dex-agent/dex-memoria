@@ -1,13 +1,13 @@
 ---
 id: ISSUE-LOCAL-0009
 titulo: "Writer v2: rollback de remember sem rastro no journal de transações"
-status: aberto
+status: integrado
 prioridade: P2
 tipo: bug
 tags: ["#tracker/issue", "#tracker/receipt", "#tracker/memoria-v2"]
 aberto_por: sessao:zcode:despacho-20261127-C-sdb
 criado_em: 2026-11-28
-atualizado_em: 2026-11-28
+atualizado_em: 2026-12-08
 ---
 
 # Writer v2: rollback de remember sem rastro no journal de transações
@@ -86,3 +86,19 @@ rollback.
   desta issue de registro).
 - Canal da fala de origem do despacho não foi informado no pedido; nenhuma
   entrada de diálogo foi inventada por isso.
+
+
+## Desfecho — 2026-12-08 (corte 0.1.23)
+
+**integrado** — causa decifrada na fonte: o rollback gravava journal
+ROLLED_BACK + failure_code, mas receipt.json só nascia para COMMITTED. Cura:
+`failureReceipt` (mesma identidade da rota, status FAILED, failure_code +
+causa) gravado DEPOIS da limpeza de publicação — que apagava o
+`paths.receipt` da tentativa (achado do GREEN, lente chato) — e no caminho
+`ROLLBACK_REQUIRED` também. Teste
+`test/v2-rollback-failure-receipt.test.mjs`: varredura acha exatamente 1
+receipt FAILED por operation_id nos dois cenários + controle positivo (RED
+2/3 → GREEN 3/3). Teste irmão `memory-v2-route-executor` atualizado para a
+semântica nova (orfanato = "nunca COMMITTED", não "nunca receipt"). Suíte
+390/389/0. **Não pago aqui:** resumo do espelhador distinguindo
+rollback×dedupe (registry, outro repo — item próprio se o dono quiser).
