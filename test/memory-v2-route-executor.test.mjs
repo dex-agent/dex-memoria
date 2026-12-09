@@ -613,15 +613,13 @@ test("failure after receipt publication leaves no committed orphan and converges
 
   const failed = await executeMemoryRoute(route, l2Candidate(), { file_system: failingFileSystem });
   assert.equal(failed.status, "FAILED");
-  // ISSUE-LOCAL-0009 (0.1.23): a falha deixa receipt de falha (FAILED) — o
-  // contrato real é "nenhum receipt COMMITTED órfão", nunca "nenhum receipt".
-  try {
-    const orphan = JSON.parse(await readFile(receiptPath, "utf8"));
-    assert.equal(orphan.status, "FAILED", "receipt remanescente deve ser FAILED, nunca COMMITTED");
-    assert.equal(orphan.operation_id, route.operation_id);
-  } catch (error) {
-    assert.equal(error.code, "ENOENT", `receipt inesperado: ${error.message}`);
-  }
+  // ISSUE-LOCAL-0009 (0.1.23) endurecido no 0.1.25 (ISSUE-LOCAL-0012, classe
+  // P3-7): com o 0.1.23 o receipt FAILED SEMPRE nasce nesse cenário — ENOENT
+  // aqui é exatamente a regressão (write do receipt engolido) que o gate deve
+  // pegar. O contrato é "receipt FAILED presente", nunca tolerar ausência.
+  const orphan = JSON.parse(await readFile(receiptPath, "utf8"));
+  assert.equal(orphan.status, "FAILED", "receipt remanescente deve ser FAILED, nunca COMMITTED");
+  assert.equal(orphan.operation_id, route.operation_id);
   await assert.rejects(() => readFile(validationPath), { code: "ENOENT" });
   await assert.rejects(() => readFile(journalTemporary), { code: "ENOENT" });
   const recovered = await recoverMemoryRoute(route);

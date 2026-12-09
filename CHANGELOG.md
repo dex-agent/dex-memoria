@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.1.25 - 2026-12-09
+
+Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
+leitor/restore).
+
+Cura da **ISSUE-LOCAL-0012** (follow-ups do adversarial 0.1.23, classes
+2/3/4/5/6 + higiene P3 7/8/10):
+
+- **Classe 2**: os testes de rollback usam mocks fiéis (rm/rename/writeFile
+  repassam options) com cenários reais S1..S4 e tripwire em ARQUIVO — o verde
+  não depende mais de ENOENT acidental; `ROLLBACK_REQUIRED` é assertado na
+  resposta da própria rota.
+- **Classe 3**: o write do receipt de falha saiu do try crítico do rollback —
+  falhar nele não rebaixa mais um rollback concluído; a resposta carrega
+  `failure_receipt: written|skipped` (espelhado no receipt do coordinator), e
+  o `catch {}` silencioso da face terminal foi eliminado.
+- **Classe 4**: vetor global coberto por teste — receipt `FAILED` só na base
+  global; a varredura dos receipts usa as bases reais (sem base morta).
+- **Classe 5**: o receipt de falha tem contrato público —
+  `contracts/schemas/dex.memory.route.failure.receipt.v2.schema.json`
+  (status `FAILED` discriminado) + seção em docs/usage; sem
+  `candidate_id`/`content_hash` nulos.
+- **Classe 6**: o mapa do `--schema` separa os buckets —
+  `TRANSACTION_ROLLED_BACK` → retry com `operation_id` novo;
+  `ROLLBACK_REQUIRED` → `recover` primeiro, depois retry.
+- **Higiene**: teste irmão deixa de tolerar receipt ausente (ENOENT agora
+  reprova); comentário do helper de `operation_id` corrigido; este CHANGELOG
+  diz "varredura dos receipts" (a varredura lê `receipt.json`, não o journal).
+
 ## 0.1.24 - 2026-12-09
 
 Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
@@ -39,7 +68,7 @@ Cura da **ISSUE-LOCAL-0009** (rollback sem rastro): a falha que chega ao
 cliente como `TRANSACTION_ROLLED_BACK` / `ROLLBACK_REQUIRED` agora deixa
 **receipt de falha** na pasta da transação — `receipt.json` com
 `status: "FAILED"`, `failure_code`, `failure_message` e o `operation_id`
-da mensagem de erro. A varredura do journal distingue "rolou back" de
+da mensagem de erro. A varredura dos receipts distingue "rolou back" de
 "nunca houve operação" (no estado anterior, 456/456 receipts eram
 COMMITTED mesmo após rollback real, medido no issue). O receipt nasce
 DEPOIS da limpeza de publicação (o `removePublishTemporaries` apaga o

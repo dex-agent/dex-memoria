@@ -5,13 +5,15 @@
 > em `.agents/GATILHOS-VIVOS.md` — fonte mudou condição de capacidade ⇒ regenere.
 
 - **Objeto**: pacote `dex-memoria` (contrato documental + CLI de memória operacional Dex).
-- **Fotografia**: `0.1.24` @ commit `corte 0.1.24` — 2026-12-09.
+- **Fotografia**: `0.1.25` @ commit `corte 0.1.25` — 2026-12-09.
 - **Ambiente observado**: Windows (win32 x64), Node 24 (contrato exige ≥18), Git Bash.
 - **Fontes vivas**: `SKILL.md` (blob `09b0c013…`), `SPEC.md` (blob `73fd3939…`),
-  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `0d19b764…`), `bin/memory-v2-capabilities.js`
+  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `8becbdf0…`), `bin/memory-v2-capabilities.js`
   (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `0192e737…`),
-  `bin/memory-v2-route-executor.js` (blob `44b60ab3…`, chokepoint do guard de
-  boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `1c9fde87…`) — git
+  `bin/memory-v2-route-executor.js` (blob `d23b28ea…`, chokepoint do guard de
+  boundary — ISSUE-LOCAL-0002), `bin/memory-v2-runtime-core.js` (blob `ab0196fe…`),
+  `contracts/schemas/dex.memory.route.failure.receipt.v2.schema.json` (blob `82be2c43…`,
+  receipt FAILED — ISSUE-LOCAL-0012), `docs/usage.md` (blob `c5b94499…`) — git
   hash-object pos-edicao (issue #16).
 - **Limites**: Linux/macOS e UI Obsidian não observados neste corte; capacidades
   do fluxo `create` são **fixture-only** por contrato (não gravam vault vivo).
