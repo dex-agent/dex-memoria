@@ -142,7 +142,10 @@ function normalizeExecutionResult(route, result) {
       failure_code: typeof result.code === "string" ? result.code : "ROUTE_EXECUTION_FAILED",
       ...(typeof result.message === "string" ? { failure_message: result.message } : {}),
       ...(typeof result.cause_code === "string" ? { failure_cause: result.cause_code } : {}),
-      ...(result.failure ? { failure: result.failure } : {})
+      ...(result.failure ? { failure: result.failure } : {}),
+      // ISSUE-LOCAL-0012 (classe 3): espelho do write best-effort do receipt
+      // de falha — sem este repasse o cliente nunca vê written|skipped.
+      ...(typeof result.failure_receipt === "string" ? { failure_receipt: result.failure_receipt } : {})
     };
   }
   if (result.status !== "COMMITTED") {

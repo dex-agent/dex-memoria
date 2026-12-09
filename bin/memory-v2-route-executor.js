@@ -112,25 +112,36 @@ async function executeMemoryRoute(route, candidate, options = {}) {
       return receipt;
     } catch (error) {
       // ISSUE-LOCAL-0009: a falha que chega ao cliente deixa receipt de falha
-      // na pasta da transação — a varredura do journal distingue "rolou back"
-      // de "nunca houve operação". Gravado ANTES do ROLLED_BACK no journal e
-      // tolerante a falha (o rollback terminal não pode morrer por ele).
+      // na pasta da transação — a varredura distingue "rolou back" de "nunca
+      // houve operação". ISSUE-LOCAL-0012 (classe 3): o write do receipt é
+      // best-effort e FORA do try crítico do rollback — falhar nele nunca
+      // rebaixa um rollback concluído para ROLLBACK_REQUIRED e nunca fica
+      // invisível: a resposta carrega failure_receipt written|skipped.
       const failureCode = error.code || "ROUTE_IO_FAILURE";
       const failureCause = error.message || "route write failed";
+      let receiptState = "skipped";
       try {
         await restore(fileSystem, paths.destination, before.destination, route.resolved_root, route.transaction_id, "destination-restore");
         await restore(fileSystem, paths.l1, before.l1, route.resolved_root, route.transaction_id, "l1-restore");
         await removePublishTemporaries(fileSystem, paths, route.transaction_id, route.resolved_root);
-        await writeJsonAtomic(fileSystem, paths.receipt, failureReceipt(route, paths, failureCode, failureCause, error.validation_detail), route.transaction_id, route.resolved_root);
         journal.state = "ROLLED_BACK";
         journal.failure_code = failureCode;
         await writeJsonAtomic(fileSystem, paths.journal, journal, route.transaction_id, route.resolved_root);
-        return failed(route, "TRANSACTION_ROLLED_BACK", "route write failed and was rolled back; retry with a new operation_id", false, journal.failure_code, error.validation_detail);
+        try {
+          await writeJsonAtomic(fileSystem, paths.receipt, failureReceipt(route, paths, failureCode, failureCause, error.validation_detail), route.transaction_id, route.resolved_root);
+          receiptState = "written";
+        } catch (receiptError) {
+          // best-effort: rollback já concluído; a resposta sinaliza skipped
+        }
+        return failed(route, "TRANSACTION_ROLLED_BACK", "route write failed and was rolled back; retry with a new operation_id", false, journal.failure_code, error.validation_detail, null, receiptState);
       } catch (rollbackError) {
         try {
           await writeJsonAtomic(fileSystem, paths.receipt, failureReceipt(route, paths, failureCode, failureCause, error.validation_detail), route.transaction_id, route.resolved_root);
-        } catch {}
-        return failed(route, "ROLLBACK_REQUIRED", "route write failed and requires recover", true);
+          receiptState = "written";
+        } catch (receiptError) {
+          // estado fica "skipped" e viaja na resposta — sem engolir em silêncio
+        }
+        return failed(route, "ROLLBACK_REQUIRED", "route write failed and requires recover", true, null, null, null, receiptState);
       }
     }
   } catch (error) {
@@ -423,7 +434,10 @@ function committedReceipt(route, paths, l1Bytes, destinationBytes, validationRec
 // ISSUE-LOCAL-0009: receipt de falha — mesma identidade da rota, status
 // FAILED, sem campos de conteúdo (nada foi publicado). Nasce no rollback
 // (terminal e não-terminal) para a varredura do journal distinguir "rolou
-// back" de "nunca houve operação".
+// back" de "nunca houve operação". ISSUE-LOCAL-0012 (classe 5): a forma é
+// contratada por contracts/schemas/dex.memory.route.failure.receipt.v2 —
+// sem candidate_id/content_hash nulos (campo de conteúdo não declarado não
+// viaja nem nulo).
 function failureReceipt(route, paths, failureCode, failureCause, validationDetail = null) {
   return {
     contract: "dex.memory.route.receipt.v2",
@@ -439,8 +453,6 @@ function failureReceipt(route, paths, failureCode, failureCause, validationDetai
     failure_message: failureCause,
     ...(validationDetail ? { failure: { detail: validationDetail } } : {}),
     deduplicated: false,
-    candidate_id: null,
-    content_hash: null,
     validation_ok: false
   };
 }
@@ -794,7 +806,7 @@ function recoveryReceipt(route, journalPath, recoveryStatus) {
   };
 }
 
-function failed(route, code, message, recoverable = false, causeCode = null, validationDetail = null, guidance = null) {
+function failed(route, code, message, recoverable = false, causeCode = null, validationDetail = null, guidance = null, failureReceiptState = null) {
   return {
     contract: "dex.memory.route.failure.v2",
     status: "FAILED",
@@ -808,7 +820,11 @@ function failed(route, code, message, recoverable = false, causeCode = null, val
     recoverable,
     ...(typeof causeCode === "string" ? { cause_code: causeCode } : {}),
     ...(validationDetail ? { failure: { detail: validationDetail } } : {}),
-    ...(guidance ? { guidance } : {})
+    ...(guidance ? { guidance } : {}),
+    // ISSUE-LOCAL-0012 (classe 3): observabilidade do write best-effort do
+    // receipt de falha — o cliente distingue "gravado" de "skipado" sem
+    // varrer o disco. Presente só nas respostas que passaram pelo rollback.
+    ...(failureReceiptState ? { failure_receipt: failureReceiptState } : {})
   };
 }
 

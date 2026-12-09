@@ -196,10 +196,15 @@ const COMMAND_DOC = {
             sinal: "SUPERSEDE_TARGET_MISSING / SUPERSEDE_TARGET_ALREADY_SUPERSEDED / SUPERSEDE_PAIR_REPLAY",
             cura: "alvo inexistente ou já SUPERSEDA: crie a unidade ou use a existente (o retorno tipado aponta a unidade viva); SUPERSEDE_PAIR_REPLAY = par já supersedido, zero escrita"
           },
+          rollback_rolou_back: {
+            exit: 5,
+            sinal: "TRANSACTION_ROLLED_BACK no cliente; rollback concluido, failure_receipt diz written|skipped",
+            cura: "RETRY_NEW: reemita a operacao com operation_id novo (a resposta carrega failure_code + causa; o receipt FAILED fica na pasta da transacao da base da rota: <workspace>/.agents/.dex-memoria/transactions para project, <memory_home>/global/.dex-memoria/transactions para global)"
+          },
           rollback_sem_rastro: {
             exit: 5,
-            sinal: "TRANSACTION_ROLLED_BACK / ROLLBACK_REQUIRED no cliente; a varredura de .dex-memoria/transactions acha receipt.json com status FAILED e o operation_id do erro (0.1.23)",
-            cura: "receipt de falha nasce no rollback (terminal e nao-terminal) com failure_code + causa; retry com operation_id novo"
+            sinal: "ROLLBACK_REQUIRED no cliente (rollback NAO concluiu); a varredura dos receipts da base da rota acha receipt.json com status FAILED e o operation_id do erro (0.1.23)",
+            cura: "RECOVER primeiro: node bin/dex-memoria.js v2 recover <transaction_id> — DEPOIS reemita com operation_id novo (retry sem recover encontra o journal intermediario e devolve RECOVERY_REQUIRED)"
           },
           regravacao_mesmo_slug: {
             exit: 5,

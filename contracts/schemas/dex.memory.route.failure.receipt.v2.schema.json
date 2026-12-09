@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dex.memory.route.failure.receipt.v2",
+  "title": "Dex Memoria V2 route failure receipt (status FAILED)",
+  "description": "Contrato publico do receipt de falha gravado pelo rollback de rota (ISSUE-LOCAL-0009/0012). Forma DISCRIMINADA: status e const FAILED — o receipt COMMITTED (dex.memory.route.receipt.v2 rotulado no mesmo id interno) tem forma propria e NAO conforma este schema. Nasce na pasta da transacao (receipt.json) para a varredura distinguir 'rolou back' de 'nunca houve operacao'; o write e best-effort e a resposta da rota carrega failure_receipt written|skipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "status",
+    "scope",
+    "resolved_root",
+    "operation_id",
+    "idempotency_key",
+    "transaction_id",
+    "receipt_id",
+    "receipt_path",
+    "failure_code",
+    "failure_message",
+    "deduplicated",
+    "validation_ok"
+  ],
+  "properties": {
+    "contract": { "const": "dex.memory.route.receipt.v2" },
+    "status": { "const": "FAILED" },
+    "scope": { "enum": ["project", "global", "theme"] },
+    "resolved_root": { "type": "string", "minLength": 1 },
+    "operation_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "transaction_id": { "type": "string", "minLength": 1 },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "receipt_path": { "type": "string", "minLength": 1 },
+    "failure_code": { "type": "string", "minLength": 1, "description": "codigo da falha de publicacao que disparou o rollback (ex.: EIO) ou ROUTE_IO_FAILURE" },
+    "failure_message": { "type": "string", "minLength": 1, "description": "mensagem da falha de publicacao original" },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["detail"],
+      "properties": {
+        "detail": { "type": "string" }
+      },
+      "description": "presente quando a falha veio de validacao (validation_detail)"
+    },
+    "deduplicated": { "const": false },
+    "validation_ok": { "const": false }
+  }
+}

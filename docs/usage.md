@@ -833,6 +833,26 @@ codigos acima e os `touched_paths` validados), alem de `failure_code` e
 `failure_cause`; a recuperacao e reenviar com `operation_id` novo apos corrigir
 a entrada.
 
+### Receipt de falha da transacao (route receipt FAILED)
+
+Quando o rollback de uma rota roda (falha de publicacao apos o write comecar),
+a transacao grava um **receipt de falha persistente** em disco (0.1.23/0.1.25):
+
+- **Onde nasce**: `receipt.json` dentro da pasta da transacao da base da rota —
+  `<WORKSPACE>\.agents\.dex-memoria\transactions\<transaction_id>\receipt.json`
+  para rota project; `<memory_home>\global\.dex-memoria\transactions\<transaction_id>\receipt.json`
+  para rota global; analogo por tema.
+- **Como localizar**: vavarre `receipt.json` das pastas de transacao procurando
+  `status: "FAILED"` com o `operation_id` que o cliente viu na mensagem de erro
+  — distingue "rolou back" de "nunca houve operacao".
+- **Contrato publico**: o arquivo conforma o schema
+  `contracts/schemas/dex.memory.route.failure.receipt.v2.schema.json`
+  (status `FAILED`, `failure_code`, `failure_message`, sem campos de conteudo).
+- **Observabilidade**: a resposta da rota carrega `failure_receipt`
+  (`written` quando o receipt foi gravado, `skipped` quando o write
+  best-effort falhou) — presente tanto em `TRANSACTION_ROLLED_BACK`
+  (rollback concluido) quanto em `ROLLBACK_REQUIRED` (rollback incompleto).
+
 ## Semântica de Root do validate-root
 
 O `v2 validate-root` resolve links de forma **root-relative fail-closed**: um
