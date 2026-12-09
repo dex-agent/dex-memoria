@@ -20,3 +20,4 @@ Issues locais do projeto dex-memoria (destino offline da plaquinha global `ISSUE
 - [ISSUE-LOCAL-0011](issues/0011-o-schema-do-v2-remember-nao.md) — O --schema do v2 remember não é achável nem cobre o ciclo de uso (mapa de entrada, recibo, erros, encoding, L1, validação) — FECHADO 261208 corte 0.1.22 (PR #32 `3d382f3`, CI 2/2; ciclo_de_uso no --schema + tríade no redirecionador) · aberto · P2
 
 Registros: criado em 2026-11-09 no bootstrap do TRACKER (1º item — piloto da plaquinha `ISSUES-POR-REPO-DONO`; skill dona do formato: `dex-gerar-issues-git` modo offline).
+- [ISSUE-LOCAL-0012](issues/0012-adversarial-0009-followups.md) — Follow-ups do adversarial 0.1.23 (mock fiel C-01/C-02, write fora do try, schema do receipt FAILED, buckets do --schema) · aberto · P2
