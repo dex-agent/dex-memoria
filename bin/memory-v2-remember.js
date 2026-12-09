@@ -2,6 +2,7 @@
 
 const os = require("os");
 const path = require("path");
+const fsp = require("fs/promises");
 const { createHash } = require("crypto");
 const {
   MemoryRuntimeError,
@@ -14,6 +15,7 @@ const SCOPES = new Set(["project", "global", "theme", "dual"]);
 const LAYERS = new Set(["L2", "L3"]);
 const INPUT_KEYS = new Set([
   "body", "contract", "operation_id", "owner_skill", "scope", "slug",
+  "supersedes", "supersedes_reason",
   "tags", "target_layer", "theme", "title", "trigger"
 ]);
 
@@ -43,11 +45,56 @@ async function rememberMemory(input, options = {}) {
     ...(normalized.owner_skill ? { owner_skill: normalized.owner_skill } : {})
   };
   validateCandidate(candidate);
+  if (normalized.supersedes !== undefined) {
+    const pre = await precheckSupersedeTarget(normalized);
+    if (pre.alreadySuperseded && !pre.sameOpCommitted) {
+      // C-06: par já supersedido com operation_id novo — retorno tipado, zero escrita
+      return {
+        contract: "dex.memory.remember.receipt.v2",
+        status: "SUPERSEDE_PAIR_REPLAY",
+        superseded_by: normalized.slug,
+        supersedes: normalized.supersedes,
+        guidance: {
+          mode: "manual_resolution",
+          message: "par já supersedido; a unidade viva é " + normalized.slug,
+          then_command: null
+        },
+        routes: [],
+        route_receipts: {}
+      };
+    }
+  }
   const plan = planMemoryOperation(operationRequest);
   const coordinator = await coordinateMemoryOperation(
     plan,
     (route) => options.execute_route(route, candidate, options.route_options || {})
   );
+  // ISSUE-LOCAL-0010: supersede — depois do commit da nova, transforma a antiga
+  // em stub SUPERSEDA (L2) e a linha do L1 em ponte, na mesma operação lógica.
+  let supersedeInfo = null;
+  const todasCommitted = Object.values(coordinator.route_receipts)
+    .every((r) => r.status === "COMMITTED");
+  const todasDeduplicated = Object.values(coordinator.route_receipts)
+    .every((r) => r.deduplicated === true);
+  if (normalized.supersedes !== undefined && todasCommitted && !todasDeduplicated) {
+    supersedeInfo = await applySupersede(normalized, coordinator, options);
+    if (supersedeInfo.replayed) {
+      // operação nova sobre par já supersedido: retorno tipado, nada escrito
+      return {
+        contract: "dex.memory.remember.receipt.v2",
+        status: "SUPERSEDE_PAIR_REPLAY",
+        superseded_by: supersedeInfo.newSlug,
+        supersedes: normalized.supersedes,
+        guidance: {
+          mode: "manual_resolution",
+          message: `par já supersedido; a unidade viva é ${supersedeInfo.newSlug}`,
+          then_command: null
+        },
+        routes: coordinator.routes,
+        route_receipts: coordinator.route_receipts
+      };
+    }
+  }
   const validations = Object.fromEntries(plan.routes.map((route) => {
     const receipt = coordinator.route_receipts[route.scope];
     return [route.scope, receipt.status === "COMMITTED" ? {
@@ -90,7 +137,8 @@ async function rememberMemory(input, options = {}) {
     routes: coordinator.routes,
     route_receipts: coordinator.route_receipts,
     validations,
-    recovery: pendingReceipts.length > 0 ? recoveryGuidance(normalized, pendingReceipts) : null
+    recovery: pendingReceipts.length > 0 ? recoveryGuidance(normalized, pendingReceipts) : null,
+    ...(supersedeInfo ? { superseded: supersedeInfo.oldSlug, supersedes_reason: normalized.supersedes_reason } : {})
   };
 }
 
@@ -112,7 +160,10 @@ const FAILURE_CURES = Object.freeze({
   SAFETY_BOUNDARY: { bucket: "MANUAL" },
   RECEIPT_JOURNAL_DIVERGENCE: { bucket: "MANUAL" },
   RECOVERY_CONFLICT: { bucket: "MANUAL" },
-  PRODUCER_PROVENANCE_REQUIRED: { bucket: "MANUAL" }
+  PRODUCER_PROVENANCE_REQUIRED: { bucket: "MANUAL" },
+  SUPERSEDE_TARGET_MISSING: { bucket: "MANUAL" },
+  SUPERSEDE_TARGET_ALREADY_SUPERSEDED: { bucket: "MANUAL" },
+  SUPERSEDE_PAIR_REPLAY: { bucket: "MANUAL" }
 });
 // Precedencia DECLARADA (antes morava na ordem dos ifs — P1 do issue #12):
 // MANUAL primeiro (decisao humana antes de curar Irma); depois RECOVER vence
@@ -222,6 +273,12 @@ function normalizeRememberRequest(input, options = {}) {
   } else if (input.theme !== undefined) invalid("theme is accepted only for scope=theme");
   if (targetLayer === "L3") requireText(input.owner_skill, "owner_skill");
   else if (input.owner_skill !== undefined) invalid("owner_skill is accepted only for target_layer=L3");
+  const supersedes = input.supersedes === undefined ? undefined : validateSlug(input.supersedes);
+  if (supersedes !== undefined && supersedes === input.slug) {
+    invalid("supersedes must reference a different slug than the new unit");
+  }
+  if (supersedes !== undefined) requireText(input.supersedes_reason, "supersedes_reason");
+  else if (input.supersedes_reason !== undefined) invalid("supersedes_reason is accepted only with supersedes");
 
   const workspaceRoot = path.resolve(options.cwd || process.cwd());
   const memoryHome = path.resolve(options.memory_home || process.env.DEX_MEMORIA_HOME || path.join(os.homedir(), ".agents", "memories"));
@@ -253,7 +310,8 @@ function normalizeRememberRequest(input, options = {}) {
     workspace_root: workspaceRoot,
     memory_home: memoryHome,
     ...(input.theme ? { theme: input.theme } : {}),
-    ...(input.owner_skill ? { owner_skill: input.owner_skill.trim() } : {})
+    ...(input.owner_skill ? { owner_skill: input.owner_skill.trim() } : {}),
+    ...(supersedes !== undefined ? { supersedes, supersedes_reason: input.supersedes_reason.trim() } : {})
   };
 }
 
@@ -288,6 +346,138 @@ function invalid(message) {
 
 function digest(value) {
   return createHash("sha256").update(value).digest("hex");
+}
+
+// ISSUE-LOCAL-0010: transforma a unidade antiga em stub SUPERSEDA (L2 com
+// frontmatter válido + data, motivo e ponte) e troca a linha viva do L1 pela
+// ponte. Idempotente por par (linha SUPERSEDA já presente => replay sem
+// escrita). Alvo inexistente/ausente => erro tipado antes de escrever.
+// ISSUE-LOCAL-0010 (C-08): alvo inexistente/ausente rejeita ANTES de qualquer
+// escrita — leitura apenas, zero side-effect.
+async function precheckSupersedeTarget(normalized) {
+  const oldSlug = normalized.supersedes;
+  const plan = planMemoryOperation({
+    contract: "dex.memory.operation.request.v2",
+    implementation_version: "v2",
+    scope: normalized.scope,
+    workspace_root: normalized.workspace_root,
+    memory_home: normalized.memory_home,
+    operation_id: normalized.operation_id,
+    ...(normalized.theme ? { theme: normalized.theme } : {})
+  });
+  for (const route of plan.routes) {
+    const candidates = normalized.target_layer === "L3"
+      ? [path.join(route.resolved_root, "conhecimento", oldSlug, "README.md")]
+      : [path.join(route.resolved_root, "memorias", oldSlug + ".md")];
+    for (const candidate of candidates) {
+      try {
+        const corpo = await fsp.readFile(candidate, "utf8");
+        const alreadySuperseded = corpo.includes("SUPERSEDA");
+        if (alreadySuperseded) {
+          // journal desta operation_id já COMMITTED? (retry do mesmo request)
+          const txDir = path.join(route.resolved_root, ".dex-memoria", "transactions", route.transaction_id);
+          let sameOpCommitted = false;
+          try {
+            const journal = JSON.parse(await fsp.readFile(path.join(txDir, "journal.json"), "utf8"));
+            sameOpCommitted = journal.state === "COMMITTED" && route.operation_id === normalized.operation_id;
+          } catch {}
+          return { alreadySuperseded, sameOpCommitted };
+        }
+        return { alreadySuperseded: false, sameOpCommitted: false };
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+  }
+  const error = new MemoryRuntimeError("SUPERSEDE_TARGET_MISSING",
+    "supersedes target '" + oldSlug + "' not found as a live unit in the operation scopes");
+  error.recoverable = false;
+  throw error;
+}
+
+async function applySupersede(normalized, coordinator, options) {
+  const scopeRoots = coordinator.routes.map((route) => route.resolved_root);
+  const oldSlug = normalized.supersedes;
+  const newSlug = normalized.slug;
+  const reason = normalized.supersedes_reason;
+  const today = new Date().toISOString().slice(0, 10);
+
+  let oldFile = null;
+  let oldL2Path = null;
+  let oldL1Path = null;
+  for (const root of scopeRoots) {
+    const candidates = normalized.target_layer === "L3"
+      ? [path.join(root, "conhecimento", oldSlug, "README.md")]
+      : [path.join(root, "memorias", oldSlug + ".md")];
+    for (const candidate of candidates) {
+      try {
+        const corpo = await fsp.readFile(candidate, "utf8");
+        if (corpo.includes("SUPERSEDA")) {
+          return { replayed: true, oldSlug, newSlug };
+        }
+        oldFile = corpo;
+        oldL2Path = candidate;
+        oldL1Path = path.join(root, normalized.target_layer === "L3" ? "LEMBRANCA.md" : "lembranca.md");
+        if (!await existsFile(oldL1Path)) oldL1Path = path.join(root, "LEMBRANCA.md");
+        break;
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    if (oldFile !== null) break;
+  }
+  if (oldFile === null) {
+    const error = new MemoryRuntimeError("SUPERSEDE_TARGET_MISSING",
+      "supersedes target '" + oldSlug + "' not found as a live unit in the operation scopes");
+    error.recoverable = false;
+    throw error;
+  }
+
+  const l1Body = await fsp.readFile(oldL1Path, "utf8");
+  const linhas = l1Body.split("\n");
+  const idxAntiga = linhas.findIndex((l) => l.includes("^" + oldSlug));
+  if (idxAntiga === -1) {
+    const error = new MemoryRuntimeError("SUPERSEDE_TARGET_MISSING",
+      "L1 line with block id ^" + oldSlug + " not found in " + oldL1Path);
+    error.recoverable = false;
+    throw error;
+  }
+  if (linhas[idxAntiga].includes("SUPERSEDA")) {
+    return { replayed: true, oldSlug, newSlug };
+  }
+
+  const tagMatch = oldFile.match(/^tags:\n((?:  - .*\n)+)/m);
+  const tagLine = tagMatch ? tagMatch[1] : "";
+  const stub = [
+    "---",
+    "implementation_version: v2",
+    "layer: " + normalized.target_layer,
+    "slug: " + oldSlug,
+    "tags:",
+    tagLine + '  - "#superseded"',
+    "---",
+    "",
+    "# SUPERSEDA -> " + newSlug,
+    "",
+    "Esta unidade foi SUPERSEDIDA em " + today + ".",
+    "Motivo: " + reason,
+    "Substituida por: [[memorias/" + newSlug + "|" + newSlug + "]]",
+    "",
+    "^" + oldSlug
+  ].join("\n") + "\n";
+
+  const linhaAntiga = linhas[idxAntiga];
+  const tagsDaLinha = (linhaAntiga.match(/#[a-z0-9][a-z0-9-/]*/g) || [])
+    .filter((tag) => !tag.startsWith("#superseded"));
+  linhas[idxAntiga] = "- SUPERSEDA | " + today + " | -> " + newSlug + " | motivo: " + reason + " " + tagsDaLinha.join(" ") + " #superseded ^" + oldSlug;
+
+  await fsp.writeFile(oldL2Path, stub, "utf8");
+  await fsp.writeFile(oldL1Path, linhas.join("\n"), "utf8");
+  return { replayed: false, oldSlug, newSlug };
+}
+
+async function existsFile(p) {
+  try { await fsp.stat(p); return true; } catch { return false; }
 }
 
 module.exports = { normalizeRememberRequest, rememberMemory, FAILURE_CURES, CURE_PRECEDENCE, MODE_BY_BUCKET };

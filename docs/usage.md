@@ -891,6 +891,34 @@ Lembrete de fixture para testes: um alvo cross-vault de teste **nao** pode se
 chamar `memoria`/`lembranca` (com caminho) — esses entram no skip legacy-V1 e o
 teste passa vazio. Use nomes neutros (ex.: `temas/<tema>/nota.md`).
 
+## Supersede De Memória Viva (0.1.24, issue #10 item "supersedes")
+
+Para corrigir/substituir uma unidade viva **sem duplicar**, o `v2 remember`
+aceita `supersedes: <slug>` + `supersedes_reason`:
+
+```json
+{
+  "scope": "global",
+  "title": "Unidade corrigida",
+  "trigger": "gatilho corrigido",
+  "body": "Novo conteúdo.",
+  "tags": ["#tema/assunto"],
+  "slug": "unidade-nova",
+  "supersedes": "unidade-antiga",
+  "supersedes_reason": "gatilho em inglês corrigido"
+}
+```
+
+Na mesma transação: a unidade nova entra viva, a antiga vira stub SUPERSEDA
+(mesmo arquivo, frontmatter válido, `#superseded`, data, motivo e ponte para
+a nova) e a linha do L1 vira ponte `SUPERSEDA · data · → <slug nova>` mantendo
+o block-id. Idempotência: retry do mesmo `operation_id` devolve o COMMITTED
+original; o mesmo par com `operation_id` novo retorna `SUPERSEDE_PAIR_REPLAY`
+com guidance apontando a unidade viva — zero escrita. Alvo inexistente ou já
+SUPERSEDA é rejeitado antes de escrever (`SUPERSEDE_TARGET_MISSING` /
+`SUPERSEDE_TARGET_ALREADY_SUPERSEDED`). Falha de publicação restaura a antiga
+integralmente e deixa receipt de falha auditável.
+
 ## Tríade De Identidade: `request_fingerprint` × `candidate_id` × `idempotency_key`
 
 Os três campos do receipt respondem a perguntas DIFERENTES — trocá-los entre si

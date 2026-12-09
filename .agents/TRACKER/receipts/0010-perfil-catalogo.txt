@@ -1,0 +1,10 @@
+825:   "nome": "agent-desenhista-planeja-spt",
+826:   "arquivo": "<REGISTRY>/agent-desenhista-planeja-spt.md",
+827-   "papel": "desenhista",
+828-   "provedor": "conta-provedor",
+829-   "modelo": "account:zai-individual-coding-plan/GLM-5.4",
+--
+842:   "descricao": "agent-desenhista-planeja-spt Desenhista de SPT (base)  esforco low \u2014 modelo grande da casa no nivel mais rapido valido",
+843-   "color": "yellow",
+844-   "estado": "ativo",
+845-   "validado_em": [],
