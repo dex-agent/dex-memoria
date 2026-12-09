@@ -8,7 +8,7 @@
 - **Corte**: `0.1.21` @ `corte 0.1.21 @ 2b3013e` — 2026-11-22.
 - **Cobertura**: prescrito (SKILL/SPEC/docs/usage) + **implementado**
   (`bin/dex-memoria.js` blob `a50987a…`, `bin/memory-v2-capabilities.js` blob
-  `382d31c5…`, `bin/memory-v2-remember.js` blob `5aaaec3…` examinados —
+  `382d31c5…`, `bin/memory-v2-remember.js` blob `0192e737…` examinados —
   mesma convenção blob do CAPACITY) + **observado** (execuções com receipts nesta data).
 - **Dependências externas**: Node ≥18; nenhum runtime/hooks automáticos.
 

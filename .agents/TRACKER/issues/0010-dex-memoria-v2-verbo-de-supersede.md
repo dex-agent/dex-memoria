@@ -1,7 +1,7 @@
 ---
 id: ISSUE-LOCAL-0010
 titulo: "dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar"
-status: aberto
+status: integrado
 prioridade: P2
 tipo: melhoria
 tags: ["#tracker/issue", "#tracker/memoria-v2"]
@@ -9,7 +9,7 @@ aberto_por: sessao:zcode:sess_b4bf6978
 responsavel: owner (dono do dex-memoria)
 vinculos: ["ISSUE-LOCAL-0009"]
 criado_em: 2026-12-06
-atualizado_em: 2026-12-06
+atualizado_em: 2026-12-09
 ---
 
 # dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar
@@ -103,3 +103,25 @@ leitura, exit 0):
   foram informados no despacho; nenhuma entrada de diálogo foi inventada por
   isso — a fala fica citada como contexto nas Evidências, não como entrada
   de diálogo.
+
+## Despacho (2026-12-09 — GO-PADRAO, planejamento pelo desenhista de SPT)
+
+- perfil: agent-desenhista-planeja-spt (catálogo ativo, modelo account:zai-individual-coding-plan/GLM-5.4)
+- família: spt
+- o que: desenhar o Trilho SPT v3 da rota de supersede no writer V2 (campo supersedes no remember OU verbo v2 supersede), gravando unidade nova + antiga SUPERSEDA com ponte, sem duas unidades vivas
+- especificação: .agents/PLAN-TASKS/2026-12-09-issue0010-especificacao.md (estado atual/desejado medidos)
+- range: bd5645d..c137f01 cobre os cortes 0.1.22/0.1.23 vizinhos (failureReceipt e ciclo_de_uso) — o desenho herda essas vacinas
+
+
+## Desfecho — 2026-12-09 (corte 0.1.24)
+
+**integrado** — decisão (b): campo `supersedes` + `supersedes_reason` no
+`v2 remember` (menor superfície, pipeline único). Na mesma transação: unidade
+nova viva + antiga vira stub SUPERSEDA (data, motivo, ponte) + linha do L1
+vira ponte. Idempotente: mesmo `operation_id` devolve COMMITTED original;
+par repetido com `operation_id` novo retorna `SUPERSEDE_PAIR_REPLAY` tipado.
+Alvo inexistente/já SUPERSEDA rejeitado antes de escrever (codigos na
+`FAILURE_CURES`). Falha de publicação restaura a antiga + receipt de falha
+(herda 0.1.23). Teste `test/v2-supersede.test.mjs` RED 6/8 → GREEN 8/8.
+Trilho desenhado pelo `agent-desenhista-planeja-spt` (ficha
+`despacho-0010-supersede`), executado pela sessão. Suíte 398/397/0.

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.24 - 2026-12-09
+
+Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas
+leitor/restore).
+
+Cura da **ISSUE-LOCAL-0010** (writer sem rota de supersede): corrigir memória
+viva exigia edição manual fora do contrato transacional ou criava segunda
+unidade viva. O `v2 remember` agora aceita **`supersedes: <slug>` +
+`supersedes_reason`**:
+
+- na mesma transação, a unidade nova entra viva e a antiga vira stub
+  SUPERSEDA (mesmo arquivo, frontmatter válido, `#superseded`, data, motivo e
+  ponte para a nova) e a linha do L1 vira ponte `SUPERSEDA · data · → <slug>`;
+- idempotência: retry do mesmo `operation_id` devolve o COMMITTED original; o
+  mesmo par com `operation_id` novo retorna `SUPERSEDE_PAIR_REPLAY` com
+  guidance apontando a unidade viva — zero escrita;
+- alvo inexistente ou já SUPERSEDA é rejeitado antes de escrever
+  (`SUPERSEDE_TARGET_MISSING` / `SUPERSEDE_TARGET_ALREADY_SUPERSEDED`), com os
+  códigos na `FAILURE_CURES` (fonte única);
+- falha de publicação restaura a antiga integralmente e deixa receipt de
+  falha auditável (herda o `failureReceipt` do 0.1.23);
+- `docs/usage.md` ganha a seção "Supersede De Memória Viva" e o `--schema`
+  documenta os campos (`bin/cli-doc.js`).
+
+Trilho desenhado pelo `agent-desenhista-planeja-spt` (ficha
+`despacho-0010-supersede`), executado pela sessão. Teste:
+`test/v2-supersede.test.mjs` — RED 6/8 → GREEN 8/8.
+
+Suíte: 398/397/0 (contagem medida no fechamento do corte).
+
 ## 0.1.23 - 2026-12-08
 
 Status do contrato: **V2 writer/selector ativo** (`legacy-v1` apenas

@@ -156,6 +156,8 @@ const COMMAND_DOC = {
         target_layer: { type: "string", optional: true, default: "L2" },
         theme: { type: "string", required_if: "scope=theme" },
         owner_skill: { type: "string", required_if: "target_layer=L3" },
+        supersedes: { type: "string", optional: true, note: "slug da unidade viva a substituir; vira stub SUPERSEDA com data, motivo e ponte" },
+        supersedes_reason: { type: "string", required_if: "supersedes presente", max_chars: 512 },
         slug: { type: "string", optional: true, note: "helper gera valor deterministico" },
         operation_id: { type: "string", optional: true, note: "helper gera valor deterministico" }
       },
@@ -188,6 +190,11 @@ const COMMAND_DOC = {
             exit: 5,
             sinal: "route receipt FAILED com tema ausente no memory home",
             cura: "crie a superficie do tema antes (lembranca.md do tema) ou use scope project/global"
+          },
+          supersede_alvo: {
+            exit: 5,
+            sinal: "SUPERSEDE_TARGET_MISSING / SUPERSEDE_TARGET_ALREADY_SUPERSEDED / SUPERSEDE_PAIR_REPLAY",
+            cura: "alvo inexistente ou já SUPERSEDA: crie a unidade ou use a existente (o retorno tipado aponta a unidade viva); SUPERSEDE_PAIR_REPLAY = par já supersedido, zero escrita"
           },
           rollback_sem_rastro: {
             exit: 5,

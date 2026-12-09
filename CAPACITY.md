@@ -5,13 +5,13 @@
 > em `.agents/GATILHOS-VIVOS.md` — fonte mudou condição de capacidade ⇒ regenere.
 
 - **Objeto**: pacote `dex-memoria` (contrato documental + CLI de memória operacional Dex).
-- **Fotografia**: `0.1.23` @ commit `corte 0.1.23` — 2026-12-08.
+- **Fotografia**: `0.1.24` @ commit `corte 0.1.24` — 2026-12-09.
 - **Ambiente observado**: Windows (win32 x64), Node 24 (contrato exige ≥18), Git Bash.
 - **Fontes vivas**: `SKILL.md` (blob `09b0c013…`), `SPEC.md` (blob `73fd3939…`),
-  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `9901928e…`), `bin/memory-v2-capabilities.js`
-  (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `5aaaec3…`),
+  `bin/dex-memoria.js` (blob `a50987a…`), `bin/cli-doc.js` (blob `0d19b764…`), `bin/memory-v2-capabilities.js`
+  (blob `382d31c5…`), `bin/memory-v2-remember.js` (blob `0192e737…`),
   `bin/memory-v2-route-executor.js` (blob `44b60ab3…`, chokepoint do guard de
-  boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `147b5473…`) — git
+  boundary — ISSUE-LOCAL-0002), `docs/usage.md` (blob `1c9fde87…`) — git
   hash-object pos-edicao (issue #16).
 - **Limites**: Linux/macOS e UI Obsidian não observados neste corte; capacidades
   do fluxo `create` são **fixture-only** por contrato (não gravam vault vivo).

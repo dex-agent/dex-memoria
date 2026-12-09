@@ -1,0 +1,9 @@
+dex-memoria 0.1.23 ok
+Pacote: C:\CodexProjetos\dex-memoria
+Implementation version: v2
+Writer selector: v2
+V1 compatibility: reader/restore
+Canonical skill: C:\CodexProjetos\dex-memoria\SKILL.md
+Entrypoint: C:\CodexProjetos\dex-memoria\bin\dex-memoria.js
+Memoria home: C:\Users\Administrator\.agents\memories
+Memoria home source: DEX_MEMORIA_HOME

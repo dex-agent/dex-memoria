@@ -16,7 +16,7 @@ Issues locais do projeto dex-memoria (destino offline da plaquinha global `ISSUE
 | [ISSUE-LOCAL-0008](issues/0008-github10-reconciliacao-recovery.md) | GitHub #10: reconciliação dos 8 findings da adversarial do PR #8 (F1/F2/F3/F5/F8 pagos 0.1.11-0.1.15; F4 doc tríade + F6 teste dual E2E + F7 guidance recover 2º nível) — FECHADO 261122 PR #31 / release v0.1.21 | integrado | P2 | — |
 
 - [ISSUE-LOCAL-0009](issues/0009-writer-v2-rollback-de-remember-sem.md) — Writer v2: rollback de remember sem rastro no journal de transações — FECHADO 261208 corte 0.1.23: failureReceipt no rollback (terminal e não-terminal), varredura acha 1 receipt FAILED por operation_id (PR #33 `c137f01` CI 2/2; P1 adversarial curado em hotfix) · integrado · P2
-- [ISSUE-LOCAL-0010](issues/0010-dex-memoria-v2-verbo-de-supersede.md) — dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar · aberto · P2
+- [ISSUE-LOCAL-0010](issues/0010-dex-memoria-v2-verbo-de-supersede.md) — dex-memoria V2: verbo de supersede (ou campo supersedes no remember) para corrigir memória sem duplicar — FECHADO 261209 corte 0.1.24: campo supersedes no remember (PR seguinte, CI 2/2; decisão (b) do Trilho) · aberto · P2
 - [ISSUE-LOCAL-0011](issues/0011-o-schema-do-v2-remember-nao.md) — O --schema do v2 remember não é achável nem cobre o ciclo de uso (mapa de entrada, recibo, erros, encoding, L1, validação) — FECHADO 261208 corte 0.1.22 (PR #32 `3d382f3`, CI 2/2; ciclo_de_uso no --schema + tríade no redirecionador) · aberto · P2
 
 Registros: criado em 2026-11-09 no bootstrap do TRACKER (1º item — piloto da plaquinha `ISSUES-POR-REPO-DONO`; skill dona do formato: `dex-gerar-issues-git` modo offline).
