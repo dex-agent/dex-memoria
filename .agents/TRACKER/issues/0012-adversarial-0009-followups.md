@@ -1,13 +1,13 @@
 ---
 id: ISSUE-LOCAL-0012
 titulo: "Follow-ups do adversarial 0.1.23 (classe 2/3/5/6): mock fiel dos testes C-01/C-02 + write do failureReceipt fora do try crítico + flag failure_receipt + schema público do receipt FAILED + buckets do rollback_sem_rastro"
-status: aberto
+status: integrado
 prioridade: P2
 tipo: debt
 tags: ["#tracker/issue", "#tracker/adversarial", "#tracker/memoria-v2"]
 aberto_por: "sessao:zcode:sess_209fd1b4 (fechamento do corte 0.1.23, adversarial dwfrun-95a8d402, 2026-12-08)"
 criado_em: 2026-12-08
-atualizado_em: 2026-12-08
+atualizado_em: 2026-12-09
 responsavel: owner (dono do dex-memoria)
 vinculos:
   - "ISSUE-LOCAL-0009 (fechada no 0.1.23; o P1 da classe 1 foi curado no hotfix 96d9ccc)"
@@ -60,3 +60,34 @@ antes, 1 depois do hotfix).
 
 O CHANGELOG "A varredura do journal distingue" (P3-10) é imprecisão
 textual: a varredura lê receipt.json, não journal.json — corrigir junto.
+
+## Desfecho — 2026-12-09 (corte 0.1.25)
+
+**integrado** — Trilho `.agents/PLAN-TASKS/2026-12-09-issue0012-followups-0123.md`
+(desenhado pelo `agent-desenhista-planeja-spt`, preflight achados=0; lapidado
+pela sessão com 2 respostas da fonte: norma check-schemas l.42 — `.json` é
+exceção runtime R2, porta `.schm.md` não exigida; `normalizeExecutionResult`
+runtime-core:129-146 RECORTA campos — cura do espelho `failure_receipt` entrou
+no escopo). RED 6 vermelhos reais → GREEN 39/39 (rollback+executor); suíte
+completa 398/397/0/1 skip.
+
+- Classe 2: mocks fiéis (options repassados; gatilho case-insensitive NTFS;
+  L1 global = `LEMBRANCA.md`, fonte `route-executor.js:470`), cenários
+  S1..S4/S1-w/S3-w antes do RED, ROLLBACK_REQUIRED assertado na resposta da
+  própria rota.
+- Classe 3: write fora do try crítico; `failure_receipt written|skipped` em
+  `failed()` + espelho no normalize; `catch {}` eliminado.
+- Classe 4: vetor global coberto (receipt só na base global; bases reais).
+- Classe 5: `dex.memory.route.failure.receipt.v2.schema.json` + docs/usage +
+  check-schemas exit 0 + registro COMMITTED no tema `schema-padrao`
+  (`schema-route-failure-receipt-v2-...-e407d431083c`).
+- Classe 6: `--schema` separa buckets (RETRY_NEW × RECOVER) + âncora de root.
+- Higiene P3 7/8/10 pagas; P3-9 (INDEX token "aberto") pago na linha 0011
+  irmã durante o fechamento.
+
+**Prova de integração:** PR #35 squash `18f75c1` na main, CI 2/2 NA 1ª RUN
+(test suite win32 pass 38s + validate public pass — blobs pelo COMMITADO de
+primeira) · tag `v0.1.25` · release
+https://github.com/dex-agent/dex-memoria/releases/tag/v0.1.25 · suíte
+398/397/0/1 skip.
+Colateral: ISSUE-LOCAL-0013 aberta (finding preexistente do check-schemas).
